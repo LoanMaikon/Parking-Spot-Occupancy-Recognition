@@ -1,32 +1,32 @@
-<div align="center">
+# Parking Spot Occupancy Recognition
 
-# PARKING SPOT OCCUPANCY RECOGNITION
+Code and trained models for *Toward Parking Spot Occupancy Recognition: A Self-Supervised Approach*, published at IEEE SMC 2026.
 
-This is the repository containing the source code and documentation for the paper Toward Parking Spot Occupancy Recognition: A Self-supervised Approach.
+[IEEE Xplore](https://ieeexplore.ieee.org/document/11788315) · [arXiv](https://arxiv.org/abs/2606.20886) · [Trained models](https://huggingface.co/LoanMaikon/Parking-Spot-Occupancy-Recognition)
 
-arXiv link [here](https://arxiv.org/pdf/2606.20886)
+## Training pipeline
 
-</div>
+The method classifies parking spots as vacant or occupied using labels from source parking lots and unlabeled images to adapt to a target lot. We evaluate on PKLot, CNRPark-EXT, and PLds.
 
-## 1. Overview
+1. **ImageNet pre-training.** Initialize a ResNet-50 with the public [SimCLR weights](https://github.com/google-research/simclr), [converted to PyTorch](https://github.com/tonylins/simclr-converter).
+2. **Self-supervised adaptation.** Fine-tune the encoder with [SimCLR](SimCLR/README.md) on unlabeled parking spot images.
+3. **Supervised fine-tuning.** Train the classifier and fine-tune the encoder on labeled images from source parking lots. See [Supervised](Supervised/README.md).
 
-The proposed training pipeline follows a three-stage approach.
+At deployment, a general model runs initially. Unlabeled images collected at the new lot are then used in stage 2 to train a specialized model. The [tools](tools/) directory contains scripts for data processing and evaluation on edge devices.
 
-### 1.1 Stage 1: Self-supervised pretraining with SimCLR on generic data (ImageNet)
+## Citation
 
-The first stage (1) involves a self-supervised learning phase using the SimCLR framework on generic data (ImageNet). We initialize the weights from the public SimCLR repository ![SimCLR Repository](https://github.com/google-research/simclr) and convert it to Pytorch using the SimCLR converter repository ![SimCLR Converter Repository](https://github.com/tonylins/simclr-converter)
-
-### 1.2 Stage 2: Self-supervised fine-tuning on parking spot occupancy data (PKLot, CNRPark-EXT, PLds)
-
-The second stage (2) consists of fine-tuning the pretrained SimCLR model on parking spot occupancy data using the PKLot, CNRPark-EXT, and PLds datasets. This stage allows the model to adapt to the specific characteristics of parking spot images. This phase is implemented in the `SimCLR` folder.
-
-### 1.3 Stage 3: Supervised fine-tuning on parking spot occupancy data (PKLot, CNRPark-EXT, PLds)
-
-The third stage (3) involves supervised fine-tuning of the model on the same parking spot occupancy datasets. This stage refines the model's ability to classify parking spot occupancy accurately. This phase is implemented in the `Supervised` folder.
-
-This repository contains:
-- `SimCLR`: Contains the code for the stage (2).
-- `Supervised`: Contains the code for the stage (3).
-- `tools`: Contains utility scripts for data processing and evaluation on edge devices.
-
-The first executions of the trained models can be found [here](https://huggingface.co/LoanMaikon/Parking-Spot-Occupancy-Recognition).
+```bibtex
+@inproceedings{kujavski2026toward,
+  title = {Toward Parking Spot Occupancy Recognition: A Self-Supervised Approach},
+  author = {Luan Marko {Kujavski} and Rayson {Laroca} and Paulo Lisboa {Almeida}},
+  year = {2026},
+  month = {Oct},
+  booktitle = {IEEE International Conference on Systems, Man, and Cybernetics (SMC)},
+  volume = {},
+  number = {},
+  pages = {318-323},
+  doi = {10.1109/SMC63593.2026.11788315},
+  issn = {}
+}
+```
